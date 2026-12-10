@@ -1,0 +1,56 @@
+name: Compatibility
+
+# Builds the patched frontend against T3 Code's newest stable and nightly releases, the same
+# way users install it. Runs on every change and every 6 hours, since nightlies ship daily.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: T3 Code ${{ matrix.channel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, nightly]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the newest ${{ matrix.channel }} release
+        id: version
+        run: |
+          tags="$(git ls-remote --tags --refs https://github.com/pingdotgg/t3code.git | awk -F/ '{print $3}')"
+          if [ "${{ matrix.channel }}" = stable ]; then
+            tag="$(printf '%s\n' "$tags" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
+          else
+            tag="$(printf '%s\n' "$tags" | grep -- '-nightly\.' | sort -V | tail -1)"
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "Testing against **$tag**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install, exactly as users do
+        env:
+          T3_VERSION: ${{ steps.version.outputs.version }}
+          MINIMAL_USAGE_DISPLAY_HOME: ${{ runner.temp }}/minimal-usage-display
+        run: bash ./install.sh
+
+      - name: Check the build
+        run: |
+          frontend="${{ runner.temp }}/minimal-usage-display/frontend"
+          test -f "$frontend/index.html"
+          # The Gemini mark's path data is unique to the patch and survives minification.
+          grep -rlF "M12 0C12 6.627 17.373 12 24 12" "$frontend/assets" > /dev/null
+          echo "Built OK for T3 Code ${{ steps.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
