@@ -1,56 +1,5 @@
-diff --git a/apps/web/src/components/sidebar/DesktopUpdateStatusIcon.tsx b/apps/web/src/components/sidebar/DesktopUpdateStatusIcon.tsx
-index 35a6f780..564ae1ba 100644
---- a/apps/web/src/components/sidebar/DesktopUpdateStatusIcon.tsx
-+++ b/apps/web/src/components/sidebar/DesktopUpdateStatusIcon.tsx
-@@ -42,8 +42,8 @@ export function shouldContinueDesktopUpdateCheckAnimation({
- 
- function DesktopUpdateAvailableIcon() {
-   return (
--    <span className="relative grid size-4 place-items-center">
--      <DownloadIcon className="size-4" />
-+    <span className="relative grid size-4.5 place-items-center">
-+      <DownloadIcon className="size-4.5" />
-       <span
-         aria-hidden="true"
-         className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-current ring-2 ring-sidebar-control-surface"
-@@ -84,18 +84,18 @@ function DesktopUpdateDownloadingIcon({ percent }: { readonly percent: number |
-           className="transition-[stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none"
-         />
-       </svg>
--      <DownloadIcon className="size-4" />
-+      <DownloadIcon className="size-4.5" />
-     </span>
-   );
- }
- 
- function DesktopUpdateDownloadedIcon() {
-   return (
--    <span className="relative grid size-4 place-items-center">
-+    <span className="relative grid size-4.5 place-items-center">
-       {/* Start the arc (lucide's first path) 15 units in, past the stretch that runs under the
-           badge, so it ends in its own round cap about 2px from the badge. Covering it with a
-           ring instead left its tip peeking out and painted the ring over the button surface. */}
--      <RotateCwIcon className="size-4 [&>path:first-child]:[stroke-dasharray:100] [&>path:first-child]:[stroke-dashoffset:-15]" />
-+      <RotateCwIcon className="size-4.5 [&>path:first-child]:[stroke-dasharray:100] [&>path:first-child]:[stroke-dashoffset:-15]" />
-       <span className="absolute -right-1 -bottom-1 grid size-2.5 place-items-center rounded-full bg-foreground text-background">
-         <CheckIcon className="size-2" strokeWidth={3} />
-       </span>
-@@ -119,11 +119,11 @@ export function DesktopUpdateStatusIcon({
-     return <DesktopUpdateDownloadingIcon percent={downloadPercent ?? null} />;
-   }
-   if (status === "downloaded") return <DesktopUpdateDownloadedIcon />;
--  if (status === "everything") return <CircleArrowUpIcon className="size-4" />;
-+  if (status === "everything") return <CircleArrowUpIcon className="size-4.5" />;
- 
-   return (
-     <RefreshIcon
--      className="size-4"
-+      className="size-4.5"
-       refreshing={status === "checking" && isCheckAnimating === true}
-       onAnimationIteration={onCheckAnimationIteration}
-     />
 diff --git a/apps/web/src/components/sidebar/SidebarChrome.tsx b/apps/web/src/components/sidebar/SidebarChrome.tsx
-index 41d7914b..8389fb60 100644
+index 41d7914b..76c2d52b 100644
 --- a/apps/web/src/components/sidebar/SidebarChrome.tsx
 +++ b/apps/web/src/components/sidebar/SidebarChrome.tsx
 @@ -38,6 +38,7 @@ import { readIssueListPreferences } from "../issue/issueListPreferences";
@@ -69,36 +18,14 @@ index 41d7914b..8389fb60 100644
    const closeMobileSidebar = () => {
      if (isMobile) {
        setOpenMobile(false);
-@@ -284,31 +286,32 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
-       ) : (
-         <>
-           <SidebarUtilityItem
--            icon={<SettingsIcon />}
-+            icon={<SettingsIcon className="size-4.5" />}
-             label={gt`Settings`}
-             onClick={handleSettingsClick}
-           />
-           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
-             <SidebarUtilityItem
--              icon={<PullRequestGlyph.pullRequest />}
-+              icon={<PullRequestGlyph.pullRequest className="size-4.5" />}
-               label={gt`Pull requests`}
-               onClick={handlePullRequestsClick}
-             />
-           ) : null}
-           {issuesSupported && !hiddenEntries.includes("issues") ? (
-             <SidebarUtilityItem
--              icon={<IssueGlyph.issue />}
-+              icon={<IssueGlyph.issue className="size-4.5" />}
-               label={gt({ context: "sidebar link to the list of issues" })`Issues`}
+@@ -302,13 +304,14 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
                onClick={handleIssuesClick}
              />
            ) : null}
 -          {!hiddenEntries.includes("usage") ? (
 +          {usage.summaries.length === 0 && !hiddenEntries.includes("usage") ? (
              <SidebarUtilityItem
--              icon={<ChartNoAxesColumnIcon />}
-+              icon={<ChartNoAxesColumnIcon className="size-4.5" />}
+               icon={<ChartNoAxesColumnIcon />}
                label={gt`Usage`}
                onClick={handleUsageClick}
              />
@@ -109,7 +36,7 @@ index 41d7914b..8389fb60 100644
        <SidebarThreadUndoNotice />
 diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
 new file mode 100644
-index 00000000..895eebf0
+index 00000000..a8493642
 --- /dev/null
 +++ b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
 @@ -0,0 +1,242 @@
@@ -321,7 +248,7 @@ index 00000000..895eebf0
 +        />
 +      }
 +    >
-+      <svg aria-hidden viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-4.5">
++      <svg aria-hidden viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-4">
 +        <Half d={TOP} remaining={session ? session.remainingPercent : null} />
 +        <Half d={BOTTOM} remaining={weekly ? weekly.remainingPercent : null} />
 +        <ProviderMark summary={summary} />
