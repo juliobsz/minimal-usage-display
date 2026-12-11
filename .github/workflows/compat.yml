@@ -47,6 +47,12 @@ jobs:
           MINIMAL_USAGE_DISPLAY_HOME: ${{ runner.temp }}/minimal-usage-display
         run: bash ./install.sh
 
+      # vp build strips types without checking them, so an upstream change to a field the rings
+      # read (say, LimitPoolWindow.kind) would still build and just render no rings.
+      - name: Typecheck the web app
+        working-directory: ${{ runner.temp }}/minimal-usage-display/src
+        run: node_modules/.bin/effect-tsgo tsc -p apps/web/tsconfig.json --noEmit
+
       - name: Check the build
         run: |
           frontend="${{ runner.temp }}/minimal-usage-display/frontend"
