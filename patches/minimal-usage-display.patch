@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/sidebar/SidebarChrome.tsx b/apps/web/src/components/sidebar/SidebarChrome.tsx
-index 41d7914b..76c2d52b 100644
+index 28c7d064..3724708c 100644
 --- a/apps/web/src/components/sidebar/SidebarChrome.tsx
 +++ b/apps/web/src/components/sidebar/SidebarChrome.tsx
-@@ -38,6 +38,7 @@ import { readIssueListPreferences } from "../issue/issueListPreferences";
+@@ -39,6 +39,7 @@ import { readIssueListPreferences } from "../issue/issueListPreferences";
  import { IssueGlyph } from "../issue/issuePresentation";
  import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
  import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
@@ -10,7 +10,7 @@ index 41d7914b..76c2d52b 100644
  import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
  import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
  import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
-@@ -237,6 +238,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+@@ -239,6 +240,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
    const pullRequestsSupported = usePullRequestsSupported();
    const issuesSupported = useIssuesSupported();
    const [hiddenEntries] = useHiddenNavigationEntries();
@@ -18,25 +18,19 @@ index 41d7914b..76c2d52b 100644
    const closeMobileSidebar = () => {
      if (isMobile) {
        setOpenMobile(false);
-@@ -302,13 +304,14 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+@@ -315,7 +317,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
                onClick={handleIssuesClick}
              />
            ) : null}
 -          {!hiddenEntries.includes("usage") ? (
++          <SidebarUsageRings summaries={usage.summaries} now={usage.now} />
 +          {usage.summaries.length === 0 && !hiddenEntries.includes("usage") ? (
              <SidebarUtilityItem
                icon={<ChartNoAxesColumnIcon />}
                label={gt`Usage`}
-               onClick={handleUsageClick}
-             />
-           ) : null}
-+          <SidebarUsageRings summaries={usage.summaries} now={usage.now} />
-         </>
-       )}
-       <SidebarThreadUndoNotice />
 diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
 new file mode 100644
-index 00000000..a8493642
+index 00000000..38665cad
 --- /dev/null
 +++ b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
 @@ -0,0 +1,242 @@
@@ -275,7 +269,7 @@ index 00000000..a8493642
 +  return (
 +    <>
 +      {summaries.map((summary) => (
-+        <SidebarMenuItem key={summary.driver} className="shrink-0">
++        <SidebarMenuItem key={summary.driver} className="min-w-0 *:max-w-full">
 +          <UsageRing summary={summary} now={now} onOpen={openUsage} />
 +        </SidebarMenuItem>
 +      ))}
